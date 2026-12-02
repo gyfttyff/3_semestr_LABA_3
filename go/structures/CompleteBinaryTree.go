@@ -1,6 +1,7 @@
 package structures
 
 import (
+	"encoding/gob"
 	"fmt"
 	"os"
 )
@@ -174,10 +175,56 @@ func (t *CompleteBinaryTree[T]) LoadText(filename string) bool {
 	return true
 }
 
+func (t *CompleteBinaryTree[T]) Clear() {
+	t.root = nil
+}
+
 func (t *CompleteBinaryTree[T]) SaveBin(filename string) error {
-	return t.SaveText(filename)
+	file, err := os.Create(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	var data []T
+	if t.root == nil {
+		enc := gob.NewEncoder(file)
+		return enc.Encode(data)
+	}
+
+	queue := []*TNode[T]{t.root}
+	for len(queue) > 0 {
+		curr := queue[0]
+		queue = queue[1:]
+		data = append(data, curr.data)
+		if curr.left != nil {
+			queue = append(queue, curr.left)
+		}
+		if curr.right != nil {
+			queue = append(queue, curr.right)
+		}
+	}
+
+	enc := gob.NewEncoder(file)
+	return enc.Encode(data)
 }
 
 func (t *CompleteBinaryTree[T]) LoadBin(filename string) bool {
-	return t.LoadText(filename)
+	file, err := os.Open(filename)
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+
+	var data []T
+	dec := gob.NewDecoder(file)
+	if err := dec.Decode(&data); err != nil {
+		return false
+	}
+
+	t.root = nil
+	for _, v := range data {
+		t.Insert(v)
+	}
+	return true
 }

@@ -1,6 +1,7 @@
 package structures
 
 import (
+	"encoding/gob"
 	"fmt"
 	"os"
 )
@@ -108,10 +109,153 @@ func (f *ForwardList[T]) LoadText(filename string) bool {
 	return true
 }
 
+func (f *ForwardList[T]) PushBefore(target T, value T) {
+	if f.head == nil {
+		return
+	}
+	if f.head.data == target {
+		f.PushHead(value)
+		return
+	}
+	curr := f.head
+	for curr.next != nil && curr.next.data != target {
+		curr = curr.next
+	}
+	if curr.next != nil {
+		newNode := &Node[T]{data: value, next: curr.next}
+		curr.next = newNode
+	}
+}
+
+func (f *ForwardList[T]) PushAfter(target T, value T) {
+	curr := f.head
+	for curr != nil && curr.data != target {
+		curr = curr.next
+	}
+	if curr != nil {
+		newNode := &Node[T]{data: value, next: curr.next}
+		curr.next = newNode
+	}
+}
+
+func (f *ForwardList[T]) DelHead() {
+	if f.head == nil {
+		return
+	}
+	f.head = f.head.next
+}
+
+func (f *ForwardList[T]) DelTail() {
+	if f.head == nil {
+		return
+	}
+	if f.head.next == nil {
+		f.head = nil
+		return
+	}
+	curr := f.head
+	for curr.next.next != nil {
+		curr = curr.next
+	}
+	curr.next = nil
+}
+
+func (f *ForwardList[T]) DelBefore(target T) {
+	if f.head == nil || f.head.data == target {
+		return
+	}
+	if f.head.next != nil && f.head.next.data == target {
+		f.DelHead()
+		return
+	}
+	curr := f.head
+	for curr.next != nil && curr.next.next != nil && curr.next.next.data != target {
+		curr = curr.next
+	}
+	if curr.next != nil && curr.next.next != nil {
+		curr.next = curr.next.next
+	}
+}
+
+func (f *ForwardList[T]) DelAfter(target T) {
+	curr := f.head
+	for curr != nil && curr.data != target {
+		curr = curr.next
+	}
+	if curr != nil && curr.next != nil {
+		curr.next = curr.next.next
+	}
+}
+
+func (f *ForwardList[T]) GetIdx(index int) T {
+	curr := f.head
+	i := 0
+	for curr != nil {
+		if i == index {
+			return curr.data
+		}
+		curr = curr.next
+		i++
+	}
+	panic("Index out of bounds")
+}
+
+func (f *ForwardList[T]) GetHead() T {
+	if f.head == nil {
+		panic("List is empty")
+	}
+	return f.head.data
+}
+
+func (f *ForwardList[T]) GetTail() T {
+	if f.head == nil {
+		panic("List is empty")
+	}
+	curr := f.head
+	for curr.next != nil {
+		curr = curr.next
+	}
+	return curr.data
+}
+
+func (f *ForwardList[T]) Clear() {
+	f.head = nil
+}
+
 func (f *ForwardList[T]) SaveBin(filename string) error {
-	return f.SaveText(filename)
+	file, err := os.Create(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	var data []T
+	curr := f.head
+	for curr != nil {
+		data = append(data, curr.data)
+		curr = curr.next
+	}
+
+	enc := gob.NewEncoder(file)
+	return enc.Encode(data)
 }
 
 func (f *ForwardList[T]) LoadBin(filename string) bool {
-	return f.LoadText(filename)
+	file, err := os.Open(filename)
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+
+	var data []T
+	dec := gob.NewDecoder(file)
+	if err := dec.Decode(&data); err != nil {
+		return false
+	}
+
+	f.head = nil
+	for _, v := range data {
+		f.Push(v)
+	}
+	return true
 }

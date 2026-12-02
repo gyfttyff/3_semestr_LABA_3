@@ -505,3 +505,139 @@ BOOST_AUTO_TEST_CASE(TreeLoadBadFile) {
     BOOST_CHECK(!t.LoadText("nonexistent_xyz.txt"));
     BOOST_CHECK(!t.LoadBin("nonexistent_xyz.bin"));
 }
+
+
+BOOST_AUTO_TEST_CASE(ForwardListPushBefore) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(3);
+    f.FPushBefore(3, 2);
+    BOOST_CHECK_EQUAL(f.FGetIdx(0), 1);
+    BOOST_CHECK_EQUAL(f.FGetIdx(1), 2);
+    BOOST_CHECK_EQUAL(f.FGetIdx(2), 3);
+}
+
+BOOST_AUTO_TEST_CASE(ForwardListPushAfter) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(3);
+    f.FPushAfter(1, 2);
+    BOOST_CHECK_EQUAL(f.FGetIdx(0), 1);
+    BOOST_CHECK_EQUAL(f.FGetIdx(1), 2);
+    BOOST_CHECK_EQUAL(f.FGetIdx(2), 3);
+}
+
+BOOST_AUTO_TEST_CASE(ForwardListDel) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FPush(3);
+    f.FDel(2);
+    BOOST_CHECK_THROW(f.FGet(2), std::runtime_error);
+    BOOST_CHECK_EQUAL(f.FGetHead(), 1);
+    BOOST_CHECK_EQUAL(f.FGetTail(), 3);
+}
+
+BOOST_AUTO_TEST_CASE(ForwardListDelHead) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FDelHead();
+    BOOST_CHECK_EQUAL(f.FGetHead(), 2);
+}
+
+BOOST_AUTO_TEST_CASE(ForwardListDelTail) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FDelTail();
+    BOOST_CHECK_EQUAL(f.FGetTail(), 1);
+}
+
+BOOST_AUTO_TEST_CASE(ForwardListDelBefore) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FPush(3);
+    f.FDelBefore(3);
+    BOOST_CHECK_EQUAL(f.FGetIdx(0), 1);
+    BOOST_CHECK_EQUAL(f.FGetIdx(1), 3);
+}
+
+BOOST_AUTO_TEST_CASE(ForwardListDelAfter) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FPush(3);
+    f.FDelAfter(1);
+    BOOST_CHECK_EQUAL(f.FGetIdx(0), 1);
+    BOOST_CHECK_EQUAL(f.FGetIdx(1), 3);
+}
+
+
+BOOST_AUTO_TEST_CASE(DoublyListPushBefore) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(3);
+    l.LPushBefore(3, 2);
+    BOOST_CHECK_EQUAL(l.LGetIdx(0), 1);
+    BOOST_CHECK_EQUAL(l.LGetIdx(1), 2);
+    BOOST_CHECK_EQUAL(l.LGetIdx(2), 3);
+}
+
+BOOST_AUTO_TEST_CASE(DoublyListPushAfter) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(3);
+    l.LPushAfter(1, 2);
+    BOOST_CHECK_EQUAL(l.LGetIdx(0), 1);
+    BOOST_CHECK_EQUAL(l.LGetIdx(1), 2);
+    BOOST_CHECK_EQUAL(l.LGetIdx(2), 3);
+}
+
+BOOST_AUTO_TEST_CASE(DoublyListDel) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LPush(3);
+    l.LDel(2);
+    BOOST_CHECK_THROW(l.LGet(2), std::runtime_error);
+    BOOST_CHECK_EQUAL(l.LGetHead(), 1);
+    BOOST_CHECK_EQUAL(l.LGetTail(), 3);
+}
+
+BOOST_AUTO_TEST_CASE(DoublyListDelHead) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LDelHead();
+    BOOST_CHECK_EQUAL(l.LGetHead(), 2);
+}
+
+BOOST_AUTO_TEST_CASE(DoublyListDelTail) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LDelTail();
+    BOOST_CHECK_EQUAL(l.LGetTail(), 1);
+}
+
+BOOST_AUTO_TEST_CASE(DoublyListDelBefore) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LPush(3);
+    l.LDelBefore(3);
+    BOOST_CHECK_EQUAL(l.LGetIdx(0), 1);
+    BOOST_CHECK_EQUAL(l.LGetIdx(1), 3);
+}
+
+BOOST_AUTO_TEST_CASE(DoublyListDelAfter) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LPush(3);
+    l.LDelAfter(1);
+    BOOST_CHECK_EQUAL(l.LGetIdx(0), 1);
+    BOOST_CHECK_EQUAL(l.LGetIdx(1), 3);
+}

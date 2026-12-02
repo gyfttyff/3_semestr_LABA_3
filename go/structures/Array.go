@@ -1,6 +1,7 @@
 package structures
 
 import (
+	"encoding/gob"
 	"fmt"
 	"os"
 )
@@ -134,14 +135,25 @@ func (a *Array[T]) SaveBin(filename string) error {
 		return err
 	}
 	defer file.Close()
-	// Упрощённая бинарная сериализация
-	fmt.Fprintln(file, a.size)
-	for i := 0; i < a.size; i++ {
-		fmt.Fprintln(file, a.data[i])
-	}
-	return nil
+	enc := gob.NewEncoder(file)
+	return enc.Encode(a.data[:a.size])
 }
 
 func (a *Array[T]) LoadBin(filename string) bool {
-	return a.LoadText(filename) // Для простоты используем тот же формат
+	file, err := os.Open(filename)
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+	var data []T
+	dec := gob.NewDecoder(file)
+	if err := dec.Decode(&data); err != nil {
+		return false
+	}
+	a.Clear()
+	a.Init(len(data))
+	for _, v := range data {
+		a.Push(v)
+	}
+	return true
 }

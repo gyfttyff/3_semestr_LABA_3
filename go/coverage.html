@@ -57,19 +57,19 @@
 				
 				<option value="file0">lab3/main.go (0.0%)</option>
 				
-				<option value="file1">lab3/structures/Array.go (85.3%)</option>
+				<option value="file1">lab3/structures/Array.go (85.9%)</option>
 				
-				<option value="file2">lab3/structures/CompleteBinaryTree.go (0.0%)</option>
+				<option value="file2">lab3/structures/CompleteBinaryTree.go (79.0%)</option>
 				
-				<option value="file3">lab3/structures/DoublyList.go (0.0%)</option>
+				<option value="file3">lab3/structures/DoublyList.go (83.9%)</option>
 				
-				<option value="file4">lab3/structures/ForwardList.go (0.0%)</option>
+				<option value="file4">lab3/structures/ForwardList.go (81.4%)</option>
 				
-				<option value="file5">lab3/structures/HashTable.go (0.0%)</option>
+				<option value="file5">lab3/structures/HashTable.go (82.5%)</option>
 				
-				<option value="file6">lab3/structures/Queue.go (0.0%)</option>
+				<option value="file6">lab3/structures/Queue.go (82.1%)</option>
 				
-				<option value="file7">lab3/structures/Stack.go (0.0%)</option>
+				<option value="file7">lab3/structures/Stack.go (83.6%)</option>
 				
 				</select>
 			</div>
@@ -227,6 +227,7 @@ func main() <span class="cov0" title="0">{
 		<pre class="file" id="file1" style="display: none">package structures
 
 import (
+        "encoding/gob"
         "fmt"
         "os"
 )
@@ -360,22 +361,34 @@ func (a *Array[T]) SaveBin(filename string) error <span class="cov8" title="1">{
                 return err
         }</span>
         <span class="cov8" title="1">defer file.Close()
-        // Упрощённая бинарная сериализация
-        fmt.Fprintln(file, a.size)
-        for i := 0; i &lt; a.size; i++ </span><span class="cov8" title="1">{
-                fmt.Fprintln(file, a.data[i])
-        }</span>
-        <span class="cov8" title="1">return nil</span>
+        enc := gob.NewEncoder(file)
+        return enc.Encode(a.data[:a.size])</span>
 }
 
 func (a *Array[T]) LoadBin(filename string) bool <span class="cov8" title="1">{
-        return a.LoadText(filename) // Для простоты используем тот же формат
-}</span>
+        file, err := os.Open(filename)
+        if err != nil </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+        var data []T
+        dec := gob.NewDecoder(file)
+        if err := dec.Decode(&amp;data); err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov8" title="1">a.Clear()
+        a.Init(len(data))
+        for _, v := range data </span><span class="cov8" title="1">{
+                a.Push(v)
+        }</span>
+        <span class="cov8" title="1">return true</span>
+}
 </pre>
 		
 		<pre class="file" id="file2" style="display: none">package structures
 
 import (
+        "encoding/gob"
         "fmt"
         "os"
 )
@@ -390,74 +403,74 @@ type CompleteBinaryTree[T comparable] struct {
         root *TNode[T]
 }
 
-func NewCompleteBinaryTree[T comparable]() *CompleteBinaryTree[T] <span class="cov0" title="0">{
+func NewCompleteBinaryTree[T comparable]() *CompleteBinaryTree[T] <span class="cov8" title="1">{
         return &amp;CompleteBinaryTree[T]{}
 }</span>
 
-func (t *CompleteBinaryTree[T]) Insert(value T) <span class="cov0" title="0">{
+func (t *CompleteBinaryTree[T]) Insert(value T) <span class="cov8" title="1">{
         node := &amp;TNode[T]{data: value}
-        if t.root == nil </span><span class="cov0" title="0">{
+        if t.root == nil </span><span class="cov8" title="1">{
                 t.root = node
                 return
         }</span>
-        <span class="cov0" title="0">queue := []*TNode[T]{t.root}
-        for len(queue) &gt; 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">queue := []*TNode[T]{t.root}
+        for len(queue) &gt; 0 </span><span class="cov8" title="1">{
                 curr := queue[0]
                 queue = queue[1:]
-                if curr.left == nil </span><span class="cov0" title="0">{
+                if curr.left == nil </span><span class="cov8" title="1">{
                         curr.left = node
                         return
                 }</span>
-                <span class="cov0" title="0">queue = append(queue, curr.left)
-                if curr.right == nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">queue = append(queue, curr.left)
+                if curr.right == nil </span><span class="cov8" title="1">{
                         curr.right = node
                         return
                 }</span>
-                <span class="cov0" title="0">queue = append(queue, curr.right)</span>
+                <span class="cov8" title="1">queue = append(queue, curr.right)</span>
         }
 }
 
-func (t *CompleteBinaryTree[T]) Search(value T) bool <span class="cov0" title="0">{
-        if t.root == nil </span><span class="cov0" title="0">{
+func (t *CompleteBinaryTree[T]) Search(value T) bool <span class="cov8" title="1">{
+        if t.root == nil </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov0" title="0">queue := []*TNode[T]{t.root}
-        for len(queue) &gt; 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">queue := []*TNode[T]{t.root}
+        for len(queue) &gt; 0 </span><span class="cov8" title="1">{
                 curr := queue[0]
                 queue = queue[1:]
-                if curr.data == value </span><span class="cov0" title="0">{
+                if curr.data == value </span><span class="cov8" title="1">{
                         return true
                 }</span>
-                <span class="cov0" title="0">if curr.left != nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if curr.left != nil </span><span class="cov8" title="1">{
                         queue = append(queue, curr.left)
                 }</span>
-                <span class="cov0" title="0">if curr.right != nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if curr.right != nil </span><span class="cov8" title="1">{
                         queue = append(queue, curr.right)
                 }</span>
         }
-        <span class="cov0" title="0">return false</span>
+        <span class="cov8" title="1">return false</span>
 }
 
-func (t *CompleteBinaryTree[T]) IsComplete() bool <span class="cov0" title="0">{
-        if t.root == nil </span><span class="cov0" title="0">{
+func (t *CompleteBinaryTree[T]) IsComplete() bool <span class="cov8" title="1">{
+        if t.root == nil </span><span class="cov8" title="1">{
                 return true
         }</span>
-        <span class="cov0" title="0">queue := []*TNode[T]{t.root}
+        <span class="cov8" title="1">queue := []*TNode[T]{t.root}
         foundNull := false
-        for len(queue) &gt; 0 </span><span class="cov0" title="0">{
+        for len(queue) &gt; 0 </span><span class="cov8" title="1">{
                 curr := queue[0]
                 queue = queue[1:]
-                if curr == nil </span><span class="cov0" title="0">{
+                if curr == nil </span><span class="cov8" title="1">{
                         foundNull = true
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         if foundNull </span><span class="cov0" title="0">{
                                 return false
                         }</span>
-                        <span class="cov0" title="0">queue = append(queue, curr.left)
+                        <span class="cov8" title="1">queue = append(queue, curr.left)
                         queue = append(queue, curr.right)</span>
                 }
         }
-        <span class="cov0" title="0">return true</span>
+        <span class="cov8" title="1">return true</span>
 }
 
 func (t *CompleteBinaryTree[T]) Print() <span class="cov0" title="0">{
@@ -486,81 +499,128 @@ func (t *CompleteBinaryTree[T]) Print() <span class="cov0" title="0">{
         <span class="cov0" title="0">fmt.Println()</span>
 }
 
-func (t *CompleteBinaryTree[T]) SaveText(filename string) error <span class="cov0" title="0">{
+func (t *CompleteBinaryTree[T]) SaveText(filename string) error <span class="cov8" title="1">{
         file, err := os.Create(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         if t.root == nil </span><span class="cov0" title="0">{
                 fmt.Fprintln(file, 0)
                 return nil
         }</span>
-        <span class="cov0" title="0">queue := []*TNode[T]{t.root}
+        <span class="cov8" title="1">queue := []*TNode[T]{t.root}
         count := 0
-        for len(queue) &gt; 0 </span><span class="cov0" title="0">{
+        for len(queue) &gt; 0 </span><span class="cov8" title="1">{
                 curr := queue[0]
                 queue = queue[1:]
                 count++
-                if curr.left != nil </span><span class="cov0" title="0">{
+                if curr.left != nil </span><span class="cov8" title="1">{
                         queue = append(queue, curr.left)
                 }</span>
-                <span class="cov0" title="0">if curr.right != nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if curr.right != nil </span><span class="cov8" title="1">{
                         queue = append(queue, curr.right)
                 }</span>
         }
-        <span class="cov0" title="0">fmt.Fprintln(file, count)
+        <span class="cov8" title="1">fmt.Fprintln(file, count)
         queue = []*TNode[T]{t.root}
-        for len(queue) &gt; 0 </span><span class="cov0" title="0">{
+        for len(queue) &gt; 0 </span><span class="cov8" title="1">{
                 curr := queue[0]
                 queue = queue[1:]
                 fmt.Fprintln(file, curr.data)
-                if curr.left != nil </span><span class="cov0" title="0">{
+                if curr.left != nil </span><span class="cov8" title="1">{
                         queue = append(queue, curr.left)
                 }</span>
-                <span class="cov0" title="0">if curr.right != nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if curr.right != nil </span><span class="cov8" title="1">{
                         queue = append(queue, curr.right)
                 }</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
-func (t *CompleteBinaryTree[T]) LoadText(filename string) bool <span class="cov0" title="0">{
+func (t *CompleteBinaryTree[T]) LoadText(filename string) bool <span class="cov8" title="1">{
         file, err := os.Open(filename)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         var count int
         if _, err := fmt.Fscan(file, &amp;count); err != nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">if count &lt; 0 || count &gt; 1000000 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if count &lt; 0 || count &gt; 1000000 </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">t.root = nil
-        for i := 0; i &lt; count; i++ </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">t.root = nil
+        for i := 0; i &lt; count; i++ </span><span class="cov8" title="1">{
                 var val T
                 if _, err := fmt.Fscan(file, &amp;val); err != nil </span><span class="cov0" title="0">{
                         return false
                 }</span>
-                <span class="cov0" title="0">t.Insert(val)</span>
+                <span class="cov8" title="1">t.Insert(val)</span>
         }
-        <span class="cov0" title="0">return true</span>
+        <span class="cov8" title="1">return true</span>
 }
 
-func (t *CompleteBinaryTree[T]) SaveBin(filename string) error <span class="cov0" title="0">{
-        return t.SaveText(filename)
+func (t *CompleteBinaryTree[T]) Clear() <span class="cov8" title="1">{
+        t.root = nil
 }</span>
 
-func (t *CompleteBinaryTree[T]) LoadBin(filename string) bool <span class="cov0" title="0">{
-        return t.LoadText(filename)
-}</span>
+func (t *CompleteBinaryTree[T]) SaveBin(filename string) error <span class="cov8" title="1">{
+        file, err := os.Create(filename)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        var data []T
+        if t.root == nil </span><span class="cov0" title="0">{
+                enc := gob.NewEncoder(file)
+                return enc.Encode(data)
+        }</span>
+
+        <span class="cov8" title="1">queue := []*TNode[T]{t.root}
+        for len(queue) &gt; 0 </span><span class="cov8" title="1">{
+                curr := queue[0]
+                queue = queue[1:]
+                data = append(data, curr.data)
+                if curr.left != nil </span><span class="cov8" title="1">{
+                        queue = append(queue, curr.left)
+                }</span>
+                <span class="cov8" title="1">if curr.right != nil </span><span class="cov8" title="1">{
+                        queue = append(queue, curr.right)
+                }</span>
+        }
+
+        <span class="cov8" title="1">enc := gob.NewEncoder(file)
+        return enc.Encode(data)</span>
+}
+
+func (t *CompleteBinaryTree[T]) LoadBin(filename string) bool <span class="cov8" title="1">{
+        file, err := os.Open(filename)
+        if err != nil </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        var data []T
+        dec := gob.NewDecoder(file)
+        if err := dec.Decode(&amp;data); err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">t.root = nil
+        for _, v := range data </span><span class="cov8" title="1">{
+                t.Insert(v)
+        }</span>
+        <span class="cov8" title="1">return true</span>
+}
 </pre>
 		
 		<pre class="file" id="file3" style="display: none">package structures
 
 import (
+        "encoding/gob"
         "fmt"
         "os"
 )
@@ -576,61 +636,61 @@ type DoublyList[T comparable] struct {
         tail *DNode[T]
 }
 
-func NewDoublyList[T comparable]() *DoublyList[T] <span class="cov0" title="0">{
+func NewDoublyList[T comparable]() *DoublyList[T] <span class="cov8" title="1">{
         return &amp;DoublyList[T]{}
 }</span>
 
-func (d *DoublyList[T]) Push(value T) <span class="cov0" title="0">{
+func (d *DoublyList[T]) Push(value T) <span class="cov8" title="1">{
         node := &amp;DNode[T]{data: value}
-        if d.tail == nil </span><span class="cov0" title="0">{
+        if d.tail == nil </span><span class="cov8" title="1">{
                 d.head = node
                 d.tail = node
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 node.prev = d.tail
                 d.tail.next = node
                 d.tail = node
         }</span>
 }
 
-func (d *DoublyList[T]) PushHead(value T) <span class="cov0" title="0">{
+func (d *DoublyList[T]) PushHead(value T) <span class="cov8" title="1">{
         node := &amp;DNode[T]{data: value, next: d.head}
-        if d.head != nil </span><span class="cov0" title="0">{
+        if d.head != nil </span><span class="cov8" title="1">{
                 d.head.prev = node
         }</span> else<span class="cov0" title="0"> {
                 d.tail = node
         }</span>
-        <span class="cov0" title="0">d.head = node</span>
+        <span class="cov8" title="1">d.head = node</span>
 }
 
-func (d *DoublyList[T]) Del(value T) <span class="cov0" title="0">{
+func (d *DoublyList[T]) Del(value T) <span class="cov8" title="1">{
         curr := d.head
-        for curr != nil </span><span class="cov0" title="0">{
-                if curr.data == value </span><span class="cov0" title="0">{
-                        if curr.prev != nil </span><span class="cov0" title="0">{
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.data == value </span><span class="cov8" title="1">{
+                        if curr.prev != nil </span><span class="cov8" title="1">{
                                 curr.prev.next = curr.next
                         }</span> else<span class="cov0" title="0"> {
                                 d.head = curr.next
                         }</span>
-                        <span class="cov0" title="0">if curr.next != nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if curr.next != nil </span><span class="cov8" title="1">{
                                 curr.next.prev = curr.prev
                         }</span> else<span class="cov0" title="0"> {
                                 d.tail = curr.prev
                         }</span>
-                        <span class="cov0" title="0">return</span>
+                        <span class="cov8" title="1">return</span>
                 }
-                <span class="cov0" title="0">curr = curr.next</span>
+                <span class="cov8" title="1">curr = curr.next</span>
         }
 }
 
-func (d *DoublyList[T]) Get(value T) T <span class="cov0" title="0">{
+func (d *DoublyList[T]) Get(value T) T <span class="cov8" title="1">{
         curr := d.head
-        for curr != nil </span><span class="cov0" title="0">{
-                if curr.data == value </span><span class="cov0" title="0">{
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.data == value </span><span class="cov8" title="1">{
                         return curr.data
                 }</span>
-                <span class="cov0" title="0">curr = curr.next</span>
+                <span class="cov8" title="1">curr = curr.next</span>
         }
-        <span class="cov0" title="0">panic("Value not found")</span>
+        <span class="cov8" title="1">panic("Value not found")</span>
 }
 
 func (d *DoublyList[T]) Print() <span class="cov0" title="0">{
@@ -646,50 +706,204 @@ func (d *DoublyList[T]) Print() <span class="cov0" title="0">{
         <span class="cov0" title="0">fmt.Println(" &lt;-&gt; nullptr")</span>
 }
 
-func (d *DoublyList[T]) SaveText(filename string) error <span class="cov0" title="0">{
+func (d *DoublyList[T]) SaveText(filename string) error <span class="cov8" title="1">{
         file, err := os.Create(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         curr := d.head
-        for curr != nil </span><span class="cov0" title="0">{
+        for curr != nil </span><span class="cov8" title="1">{
                 fmt.Fprintln(file, curr.data)
                 curr = curr.next
         }</span>
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
-func (d *DoublyList[T]) LoadText(filename string) bool <span class="cov0" title="0">{
+func (d *DoublyList[T]) LoadText(filename string) bool <span class="cov8" title="1">{
         file, err := os.Open(filename)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         d.head = nil
         d.tail = nil
         var val T
-        for </span><span class="cov0" title="0">{
-                if _, err := fmt.Fscan(file, &amp;val); err != nil </span><span class="cov0" title="0">{
+        for </span><span class="cov8" title="1">{
+                if _, err := fmt.Fscan(file, &amp;val); err != nil </span><span class="cov8" title="1">{
                         break</span>
                 }
-                <span class="cov0" title="0">d.Push(val)</span>
+                <span class="cov8" title="1">d.Push(val)</span>
         }
-        <span class="cov0" title="0">return true</span>
+        <span class="cov8" title="1">return true</span>
 }
 
-func (d *DoublyList[T]) SaveBin(filename string) error <span class="cov0" title="0">{
-        return d.SaveText(filename)
+func (d *DoublyList[T]) PushBefore(target T, value T) <span class="cov8" title="1">{
+        curr := d.head
+        for curr != nil &amp;&amp; curr.data != target </span><span class="cov8" title="1">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">if curr != nil </span><span class="cov8" title="1">{
+                newNode := &amp;DNode[T]{data: value, prev: curr.prev, next: curr}
+                if curr.prev != nil </span><span class="cov8" title="1">{
+                        curr.prev.next = newNode
+                }</span> else<span class="cov0" title="0"> {
+                        d.head = newNode
+                }</span>
+                <span class="cov8" title="1">curr.prev = newNode</span>
+        }
+}
+
+func (d *DoublyList[T]) PushAfter(target T, value T) <span class="cov8" title="1">{
+        curr := d.head
+        for curr != nil &amp;&amp; curr.data != target </span><span class="cov0" title="0">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">if curr != nil </span><span class="cov8" title="1">{
+                newNode := &amp;DNode[T]{data: value, prev: curr, next: curr.next}
+                if curr.next != nil </span><span class="cov8" title="1">{
+                        curr.next.prev = newNode
+                }</span> else<span class="cov0" title="0"> {
+                        d.tail = newNode
+                }</span>
+                <span class="cov8" title="1">curr.next = newNode</span>
+        }
+}
+
+func (d *DoublyList[T]) DelHead() <span class="cov8" title="1">{
+        if d.head == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">d.head = d.head.next
+        if d.head != nil </span><span class="cov8" title="1">{
+                d.head.prev = nil
+        }</span> else<span class="cov0" title="0"> {
+                d.tail = nil
+        }</span>
+}
+
+func (d *DoublyList[T]) DelTail() <span class="cov8" title="1">{
+        if d.tail == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">d.tail = d.tail.prev
+        if d.tail != nil </span><span class="cov8" title="1">{
+                d.tail.next = nil
+        }</span> else<span class="cov0" title="0"> {
+                d.head = nil
+        }</span>
+}
+
+func (d *DoublyList[T]) DelBefore(target T) <span class="cov8" title="1">{
+        curr := d.head
+        for curr != nil &amp;&amp; curr.data != target </span><span class="cov8" title="1">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">if curr != nil &amp;&amp; curr.prev != nil </span><span class="cov8" title="1">{
+                toDelete := curr.prev
+                if toDelete.prev != nil </span><span class="cov8" title="1">{
+                        toDelete.prev.next = curr
+                        curr.prev = toDelete.prev
+                }</span> else<span class="cov0" title="0"> {
+                        d.head = curr
+                        curr.prev = nil
+                }</span>
+        }
+}
+
+func (d *DoublyList[T]) DelAfter(target T) <span class="cov8" title="1">{
+        curr := d.head
+        for curr != nil &amp;&amp; curr.data != target </span><span class="cov0" title="0">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">if curr != nil &amp;&amp; curr.next != nil </span><span class="cov8" title="1">{
+                toDelete := curr.next
+                if toDelete.next != nil </span><span class="cov8" title="1">{
+                        toDelete.next.prev = curr
+                        curr.next = toDelete.next
+                }</span> else<span class="cov0" title="0"> {
+                        d.tail = curr
+                        curr.next = nil
+                }</span>
+        }
+}
+
+func (d *DoublyList[T]) GetIdx(index int) T <span class="cov8" title="1">{
+        curr := d.head
+        i := 0
+        for curr != nil </span><span class="cov8" title="1">{
+                if i == index </span><span class="cov8" title="1">{
+                        return curr.data
+                }</span>
+                <span class="cov8" title="1">curr = curr.next
+                i++</span>
+        }
+        <span class="cov8" title="1">panic("Index out of bounds")</span>
+}
+
+func (d *DoublyList[T]) GetHead() T <span class="cov8" title="1">{
+        if d.head == nil </span><span class="cov8" title="1">{
+                panic("List is empty")</span>
+        }
+        <span class="cov8" title="1">return d.head.data</span>
+}
+
+func (d *DoublyList[T]) GetTail() T <span class="cov8" title="1">{
+        if d.tail == nil </span><span class="cov8" title="1">{
+                panic("List is empty")</span>
+        }
+        <span class="cov8" title="1">return d.tail.data</span>
+}
+
+func (d *DoublyList[T]) Clear() <span class="cov8" title="1">{
+        d.head = nil
+        d.tail = nil
 }</span>
 
-func (d *DoublyList[T]) LoadBin(filename string) bool <span class="cov0" title="0">{
-        return d.LoadText(filename)
-}</span>
+func (d *DoublyList[T]) SaveBin(filename string) error <span class="cov8" title="1">{
+        file, err := os.Create(filename)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        var data []T
+        curr := d.head
+        for curr != nil </span><span class="cov8" title="1">{
+                data = append(data, curr.data)
+                curr = curr.next
+        }</span>
+
+        <span class="cov8" title="1">enc := gob.NewEncoder(file)
+        return enc.Encode(data)</span>
+}
+
+func (d *DoublyList[T]) LoadBin(filename string) bool <span class="cov8" title="1">{
+        file, err := os.Open(filename)
+        if err != nil </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        var data []T
+        dec := gob.NewDecoder(file)
+        if err := dec.Decode(&amp;data); err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">d.head = nil
+        d.tail = nil
+        for _, v := range data </span><span class="cov8" title="1">{
+                d.Push(v)
+        }</span>
+        <span class="cov8" title="1">return true</span>
+}
 </pre>
 		
 		<pre class="file" id="file4" style="display: none">package structures
 
 import (
+        "encoding/gob"
         "fmt"
         "os"
 )
@@ -703,38 +917,38 @@ type ForwardList[T comparable] struct {
         head *Node[T]
 }
 
-func NewForwardList[T comparable]() *ForwardList[T] <span class="cov0" title="0">{
+func NewForwardList[T comparable]() *ForwardList[T] <span class="cov8" title="1">{
         return &amp;ForwardList[T]{}
 }</span>
 
-func (f *ForwardList[T]) PushHead(value T) <span class="cov0" title="0">{
+func (f *ForwardList[T]) PushHead(value T) <span class="cov8" title="1">{
         node := &amp;Node[T]{data: value, next: f.head}
         f.head = node
 }</span>
 
-func (f *ForwardList[T]) Push(value T) <span class="cov0" title="0">{
-        if f.head == nil </span><span class="cov0" title="0">{
+func (f *ForwardList[T]) Push(value T) <span class="cov8" title="1">{
+        if f.head == nil </span><span class="cov8" title="1">{
                 f.PushHead(value)
                 return
         }</span>
-        <span class="cov0" title="0">curr := f.head
-        for curr.next != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">curr := f.head
+        for curr.next != nil </span><span class="cov8" title="1">{
                 curr = curr.next
         }</span>
-        <span class="cov0" title="0">curr.next = &amp;Node[T]{data: value}</span>
+        <span class="cov8" title="1">curr.next = &amp;Node[T]{data: value}</span>
 }
 
-func (f *ForwardList[T]) Del(value T) <span class="cov0" title="0">{
-        if f.head == nil </span><span class="cov0" title="0">{
+func (f *ForwardList[T]) Del(value T) <span class="cov8" title="1">{
+        if f.head == nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov0" title="0">if f.head.data == value </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if f.head.data == value </span><span class="cov0" title="0">{
                 f.head = f.head.next
                 return
         }</span>
-        <span class="cov0" title="0">curr := f.head
-        for curr.next != nil </span><span class="cov0" title="0">{
-                if curr.next.data == value </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">curr := f.head
+        for curr.next != nil </span><span class="cov8" title="1">{
+                if curr.next.data == value </span><span class="cov8" title="1">{
                         curr.next = curr.next.next
                         return
                 }</span>
@@ -742,15 +956,15 @@ func (f *ForwardList[T]) Del(value T) <span class="cov0" title="0">{
         }
 }
 
-func (f *ForwardList[T]) Get(value T) T <span class="cov0" title="0">{
+func (f *ForwardList[T]) Get(value T) T <span class="cov8" title="1">{
         curr := f.head
-        for curr != nil </span><span class="cov0" title="0">{
-                if curr.data == value </span><span class="cov0" title="0">{
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.data == value </span><span class="cov8" title="1">{
                         return curr.data
                 }</span>
-                <span class="cov0" title="0">curr = curr.next</span>
+                <span class="cov8" title="1">curr = curr.next</span>
         }
-        <span class="cov0" title="0">panic("Value not found")</span>
+        <span class="cov8" title="1">panic("Value not found")</span>
 }
 
 func (f *ForwardList[T]) Print() <span class="cov0" title="0">{
@@ -766,49 +980,193 @@ func (f *ForwardList[T]) Print() <span class="cov0" title="0">{
         <span class="cov0" title="0">fmt.Println(" -&gt; nullptr")</span>
 }
 
-func (f *ForwardList[T]) SaveText(filename string) error <span class="cov0" title="0">{
+func (f *ForwardList[T]) SaveText(filename string) error <span class="cov8" title="1">{
         file, err := os.Create(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         curr := f.head
-        for curr != nil </span><span class="cov0" title="0">{
+        for curr != nil </span><span class="cov8" title="1">{
                 fmt.Fprintln(file, curr.data)
                 curr = curr.next
         }</span>
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
-func (f *ForwardList[T]) LoadText(filename string) bool <span class="cov0" title="0">{
+func (f *ForwardList[T]) LoadText(filename string) bool <span class="cov8" title="1">{
         file, err := os.Open(filename)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         f.head = nil
         var val T
-        for </span><span class="cov0" title="0">{
-                if _, err := fmt.Fscan(file, &amp;val); err != nil </span><span class="cov0" title="0">{
+        for </span><span class="cov8" title="1">{
+                if _, err := fmt.Fscan(file, &amp;val); err != nil </span><span class="cov8" title="1">{
                         break</span>
                 }
-                <span class="cov0" title="0">f.Push(val)</span>
+                <span class="cov8" title="1">f.Push(val)</span>
         }
-        <span class="cov0" title="0">return true</span>
+        <span class="cov8" title="1">return true</span>
 }
 
-func (f *ForwardList[T]) SaveBin(filename string) error <span class="cov0" title="0">{
-        return f.SaveText(filename)
+func (f *ForwardList[T]) PushBefore(target T, value T) <span class="cov8" title="1">{
+        if f.head == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov8" title="1">if f.head.data == target </span><span class="cov0" title="0">{
+                f.PushHead(value)
+                return
+        }</span>
+        <span class="cov8" title="1">curr := f.head
+        for curr.next != nil &amp;&amp; curr.next.data != target </span><span class="cov0" title="0">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">if curr.next != nil </span><span class="cov8" title="1">{
+                newNode := &amp;Node[T]{data: value, next: curr.next}
+                curr.next = newNode
+        }</span>
+}
+
+func (f *ForwardList[T]) PushAfter(target T, value T) <span class="cov8" title="1">{
+        curr := f.head
+        for curr != nil &amp;&amp; curr.data != target </span><span class="cov0" title="0">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">if curr != nil </span><span class="cov8" title="1">{
+                newNode := &amp;Node[T]{data: value, next: curr.next}
+                curr.next = newNode
+        }</span>
+}
+
+func (f *ForwardList[T]) DelHead() <span class="cov8" title="1">{
+        if f.head == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">f.head = f.head.next</span>
+}
+
+func (f *ForwardList[T]) DelTail() <span class="cov8" title="1">{
+        if f.head == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">if f.head.next == nil </span><span class="cov0" title="0">{
+                f.head = nil
+                return
+        }</span>
+        <span class="cov8" title="1">curr := f.head
+        for curr.next.next != nil </span><span class="cov8" title="1">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">curr.next = nil</span>
+}
+
+func (f *ForwardList[T]) DelBefore(target T) <span class="cov8" title="1">{
+        if f.head == nil || f.head.data == target </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov8" title="1">if f.head.next != nil &amp;&amp; f.head.next.data == target </span><span class="cov0" title="0">{
+                f.DelHead()
+                return
+        }</span>
+        <span class="cov8" title="1">curr := f.head
+        for curr.next != nil &amp;&amp; curr.next.next != nil &amp;&amp; curr.next.next.data != target </span><span class="cov0" title="0">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">if curr.next != nil &amp;&amp; curr.next.next != nil </span><span class="cov8" title="1">{
+                curr.next = curr.next.next
+        }</span>
+}
+
+func (f *ForwardList[T]) DelAfter(target T) <span class="cov8" title="1">{
+        curr := f.head
+        for curr != nil &amp;&amp; curr.data != target </span><span class="cov0" title="0">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">if curr != nil &amp;&amp; curr.next != nil </span><span class="cov8" title="1">{
+                curr.next = curr.next.next
+        }</span>
+}
+
+func (f *ForwardList[T]) GetIdx(index int) T <span class="cov8" title="1">{
+        curr := f.head
+        i := 0
+        for curr != nil </span><span class="cov8" title="1">{
+                if i == index </span><span class="cov8" title="1">{
+                        return curr.data
+                }</span>
+                <span class="cov8" title="1">curr = curr.next
+                i++</span>
+        }
+        <span class="cov8" title="1">panic("Index out of bounds")</span>
+}
+
+func (f *ForwardList[T]) GetHead() T <span class="cov8" title="1">{
+        if f.head == nil </span><span class="cov8" title="1">{
+                panic("List is empty")</span>
+        }
+        <span class="cov8" title="1">return f.head.data</span>
+}
+
+func (f *ForwardList[T]) GetTail() T <span class="cov8" title="1">{
+        if f.head == nil </span><span class="cov8" title="1">{
+                panic("List is empty")</span>
+        }
+        <span class="cov8" title="1">curr := f.head
+        for curr.next != nil </span><span class="cov8" title="1">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">return curr.data</span>
+}
+
+func (f *ForwardList[T]) Clear() <span class="cov8" title="1">{
+        f.head = nil
 }</span>
 
-func (f *ForwardList[T]) LoadBin(filename string) bool <span class="cov0" title="0">{
-        return f.LoadText(filename)
-}</span>
+func (f *ForwardList[T]) SaveBin(filename string) error <span class="cov8" title="1">{
+        file, err := os.Create(filename)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        var data []T
+        curr := f.head
+        for curr != nil </span><span class="cov8" title="1">{
+                data = append(data, curr.data)
+                curr = curr.next
+        }</span>
+
+        <span class="cov8" title="1">enc := gob.NewEncoder(file)
+        return enc.Encode(data)</span>
+}
+
+func (f *ForwardList[T]) LoadBin(filename string) bool <span class="cov8" title="1">{
+        file, err := os.Open(filename)
+        if err != nil </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        var data []T
+        dec := gob.NewDecoder(file)
+        if err := dec.Decode(&amp;data); err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">f.head = nil
+        for _, v := range data </span><span class="cov8" title="1">{
+                f.Push(v)
+        }</span>
+        <span class="cov8" title="1">return true</span>
+}
 </pre>
 		
 		<pre class="file" id="file5" style="display: none">package structures
 
 import (
+        "encoding/gob"
         "fmt"
         "os"
 )
@@ -819,56 +1177,56 @@ type HashTable struct {
         capacity int
 }
 
-func NewHashTable() *HashTable <span class="cov0" title="0">{
+func NewHashTable() *HashTable <span class="cov8" title="1">{
         return &amp;HashTable{}
 }</span>
 
-func (h *HashTable) Init(capacity int) <span class="cov0" title="0">{
+func (h *HashTable) Init(capacity int) <span class="cov8" title="1">{
         h.table = make([]string, capacity)
         h.state = make([]int, capacity)
         h.capacity = capacity
 }</span>
 
-func (h *HashTable) hash(key string) int <span class="cov0" title="0">{
+func (h *HashTable) hash(key string) int <span class="cov8" title="1">{
         hashVal := 0
-        for _, c := range key </span><span class="cov0" title="0">{
+        for _, c := range key </span><span class="cov8" title="1">{
                 hashVal = hashVal*31 + int(c)
         }</span>
-        <span class="cov0" title="0">return (hashVal%h.capacity + h.capacity) % h.capacity</span>
+        <span class="cov8" title="1">return (hashVal%h.capacity + h.capacity) % h.capacity</span>
 }
 
-func (h *HashTable) Add(key string) <span class="cov0" title="0">{
+func (h *HashTable) Add(key string) <span class="cov8" title="1">{
         idx := h.hash(key)
-        for h.state[idx] == 1 </span><span class="cov0" title="0">{
-                if h.table[idx] == key </span><span class="cov0" title="0">{
+        for h.state[idx] == 1 </span><span class="cov8" title="1">{
+                if h.table[idx] == key </span><span class="cov8" title="1">{
                         return
                 }</span>
-                <span class="cov0" title="0">idx = (idx + 1) % h.capacity</span>
+                <span class="cov8" title="1">idx = (idx + 1) % h.capacity</span>
         }
-        <span class="cov0" title="0">h.table[idx] = key
+        <span class="cov8" title="1">h.table[idx] = key
         h.state[idx] = 1</span>
 }
 
-func (h *HashTable) Contains(key string) bool <span class="cov0" title="0">{
+func (h *HashTable) Contains(key string) bool <span class="cov8" title="1">{
         idx := h.hash(key)
         startIdx := idx
-        for h.state[idx] != 0 </span><span class="cov0" title="0">{
-                if h.state[idx] == 1 &amp;&amp; h.table[idx] == key </span><span class="cov0" title="0">{
+        for h.state[idx] != 0 </span><span class="cov8" title="1">{
+                if h.state[idx] == 1 &amp;&amp; h.table[idx] == key </span><span class="cov8" title="1">{
                         return true
                 }</span>
-                <span class="cov0" title="0">idx = (idx + 1) % h.capacity
+                <span class="cov8" title="1">idx = (idx + 1) % h.capacity
                 if idx == startIdx </span><span class="cov0" title="0">{
                         break</span>
                 }
         }
-        <span class="cov0" title="0">return false</span>
+        <span class="cov8" title="1">return false</span>
 }
 
-func (h *HashTable) Remove(key string) <span class="cov0" title="0">{
+func (h *HashTable) Remove(key string) <span class="cov8" title="1">{
         idx := h.hash(key)
         startIdx := idx
-        for h.state[idx] != 0 </span><span class="cov0" title="0">{
-                if h.state[idx] == 1 &amp;&amp; h.table[idx] == key </span><span class="cov0" title="0">{
+        for h.state[idx] != 0 </span><span class="cov8" title="1">{
+                if h.state[idx] == 1 &amp;&amp; h.table[idx] == key </span><span class="cov8" title="1">{
                         h.state[idx] = 2
                         return
                 }</span>
@@ -889,65 +1247,119 @@ func (h *HashTable) Print() <span class="cov0" title="0">{
         <span class="cov0" title="0">fmt.Println()</span>
 }
 
-func (h *HashTable) SaveText(filename string) error <span class="cov0" title="0">{
+func (h *HashTable) SaveText(filename string) error <span class="cov8" title="1">{
         file, err := os.Create(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         fmt.Fprintln(file, h.capacity)
-        for i := 0; i &lt; h.capacity; i++ </span><span class="cov0" title="0">{
+        for i := 0; i &lt; h.capacity; i++ </span><span class="cov8" title="1">{
                 fmt.Fprintln(file, h.state[i])
-                if h.state[i] == 1 </span><span class="cov0" title="0">{
+                if h.state[i] == 1 </span><span class="cov8" title="1">{
                         fmt.Fprintln(file, h.table[i])
                 }</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
-func (h *HashTable) LoadText(filename string) bool <span class="cov0" title="0">{
+func (h *HashTable) LoadText(filename string) bool <span class="cov8" title="1">{
         file, err := os.Open(filename)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         var cap int
         if _, err := fmt.Fscan(file, &amp;cap); err != nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">if cap &lt; 0 || cap &gt; 1000000 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if cap &lt; 0 || cap &gt; 1000000 </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">h.Init(cap)
-        for i := 0; i &lt; cap; i++ </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">h.Init(cap)
+        for i := 0; i &lt; cap; i++ </span><span class="cov8" title="1">{
                 var state int
                 if _, err := fmt.Fscan(file, &amp;state); err != nil </span><span class="cov0" title="0">{
                         return false
                 }</span>
-                <span class="cov0" title="0">h.state[i] = state
-                if state == 1 </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">h.state[i] = state
+                if state == 1 </span><span class="cov8" title="1">{
                         var val string
                         if _, err := fmt.Fscan(file, &amp;val); err != nil </span><span class="cov0" title="0">{
                                 return false
                         }</span>
-                        <span class="cov0" title="0">h.table[i] = val</span>
+                        <span class="cov8" title="1">h.table[i] = val</span>
                 }
         }
-        <span class="cov0" title="0">return true</span>
+        <span class="cov8" title="1">return true</span>
 }
 
-func (h *HashTable) SaveBin(filename string) error <span class="cov0" title="0">{
-        return h.SaveText(filename)
-}</span>
+func (h *HashTable) Clear() <span class="cov8" title="1">{
+        for i := 0; i &lt; h.capacity; i++ </span><span class="cov8" title="1">{
+                h.state[i] = 0
+                h.table[i] = ""
+        }</span>
+}
 
-func (h *HashTable) LoadBin(filename string) bool <span class="cov0" title="0">{
-        return h.LoadText(filename)
-}</span>
+func (h *HashTable) SaveBin(filename string) error <span class="cov8" title="1">{
+        file, err := os.Create(filename)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        type binData struct {
+                Capacity int
+                Table    []string
+                State    []int
+        }
+
+        d := binData{
+                Capacity: h.capacity,
+                Table:    make([]string, h.capacity),
+                State:    make([]int, h.capacity),
+        }
+        copy(d.Table, h.table)
+        copy(d.State, h.state)
+
+        enc := gob.NewEncoder(file)
+        return enc.Encode(d)</span>
+}
+
+func (h *HashTable) LoadBin(filename string) bool <span class="cov8" title="1">{
+        file, err := os.Open(filename)
+        if err != nil </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        type binData struct {
+                Capacity int
+                Table    []string
+                State    []int
+        }
+
+        var d binData
+        dec := gob.NewDecoder(file)
+        if err := dec.Decode(&amp;d); err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">if d.Capacity &lt; 0 || d.Capacity &gt; 1000000 </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">h.Init(d.Capacity)
+        copy(h.table, d.Table)
+        copy(h.state, d.State)
+        return true</span>
+}
 </pre>
 		
 		<pre class="file" id="file6" style="display: none">package structures
 
 import (
+        "encoding/gob"
         "fmt"
         "os"
 )
@@ -959,43 +1371,43 @@ type Queue[T any] struct {
         capacity int
 }
 
-func NewQueue[T any]() *Queue[T] <span class="cov0" title="0">{
+func NewQueue[T any]() *Queue[T] <span class="cov8" title="1">{
         return &amp;Queue[T]{}
 }</span>
 
-func (q *Queue[T]) Init(capacity int) <span class="cov0" title="0">{
+func (q *Queue[T]) Init(capacity int) <span class="cov8" title="1">{
         q.data = make([]T, capacity)
         q.head = 0
         q.tail = 0
         q.capacity = capacity
 }</span>
 
-func (q *Queue[T]) Push(value T) <span class="cov0" title="0">{
-        if (q.tail+1)%q.capacity == q.head </span><span class="cov0" title="0">{
+func (q *Queue[T]) Push(value T) <span class="cov8" title="1">{
+        if (q.tail+1)%q.capacity == q.head </span><span class="cov8" title="1">{
                 q.resize()
         }</span>
-        <span class="cov0" title="0">q.data[q.tail] = value
+        <span class="cov8" title="1">q.data[q.tail] = value
         q.tail = (q.tail + 1) % q.capacity</span>
 }
 
-func (q *Queue[T]) Pop() T <span class="cov0" title="0">{
-        if q.head == q.tail </span><span class="cov0" title="0">{
+func (q *Queue[T]) Pop() T <span class="cov8" title="1">{
+        if q.head == q.tail </span><span class="cov8" title="1">{
                 panic("Queue is empty")</span>
         }
-        <span class="cov0" title="0">val := q.data[q.head]
+        <span class="cov8" title="1">val := q.data[q.head]
         q.head = (q.head + 1) % q.capacity
         return val</span>
 }
 
-func (q *Queue[T]) Peek() T <span class="cov0" title="0">{
-        if q.head == q.tail </span><span class="cov0" title="0">{
+func (q *Queue[T]) Peek() T <span class="cov8" title="1">{
+        if q.head == q.tail </span><span class="cov8" title="1">{
                 panic("Queue is empty")</span>
         }
-        <span class="cov0" title="0">return q.data[q.head]</span>
+        <span class="cov8" title="1">return q.data[q.head]</span>
 }
 
-func (q *Queue[T]) Len() int <span class="cov0" title="0">{
-        if q.tail &gt;= q.head </span><span class="cov0" title="0">{
+func (q *Queue[T]) Len() int <span class="cov8" title="1">{
+        if q.tail &gt;= q.head </span><span class="cov8" title="1">{
                 return q.tail - q.head
         }</span>
         <span class="cov0" title="0">return q.capacity - q.head + q.tail</span>
@@ -1016,73 +1428,111 @@ func (q *Queue[T]) Print() <span class="cov0" title="0">{
         <span class="cov0" title="0">fmt.Println()</span>
 }
 
-func (q *Queue[T]) resize() <span class="cov0" title="0">{
+func (q *Queue[T]) resize() <span class="cov8" title="1">{
         newCapacity := q.capacity * 2
         newData := make([]T, newCapacity)
         i := q.head
         j := 0
-        for i != q.tail </span><span class="cov0" title="0">{
+        for i != q.tail </span><span class="cov8" title="1">{
                 newData[j] = q.data[i]
                 i = (i + 1) % q.capacity
                 j++
         }</span>
-        <span class="cov0" title="0">q.data = newData
+        <span class="cov8" title="1">q.data = newData
         q.head = 0
         q.tail = j
         q.capacity = newCapacity</span>
 }
 
-func (q *Queue[T]) SaveText(filename string) error <span class="cov0" title="0">{
+func (q *Queue[T]) SaveText(filename string) error <span class="cov8" title="1">{
         file, err := os.Create(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         fmt.Fprintln(file, q.Len())
         i := q.head
-        for i != q.tail </span><span class="cov0" title="0">{
+        for i != q.tail </span><span class="cov8" title="1">{
                 fmt.Fprintln(file, q.data[i])
                 i = (i + 1) % q.capacity
         }</span>
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
-func (q *Queue[T]) LoadText(filename string) bool <span class="cov0" title="0">{
+func (q *Queue[T]) LoadText(filename string) bool <span class="cov8" title="1">{
         file, err := os.Open(filename)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         var size int
         if _, err := fmt.Fscan(file, &amp;size); err != nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">if size &lt; 0 || size &gt; 1000000 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if size &lt; 0 || size &gt; 1000000 </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">q.Init(size + 1)
-        for i := 0; i &lt; size; i++ </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">q.Init(size + 1)
+        for i := 0; i &lt; size; i++ </span><span class="cov8" title="1">{
                 var val T
                 if _, err := fmt.Fscan(file, &amp;val); err != nil </span><span class="cov0" title="0">{
                         return false
                 }</span>
-                <span class="cov0" title="0">q.Push(val)</span>
+                <span class="cov8" title="1">q.Push(val)</span>
         }
-        <span class="cov0" title="0">return true</span>
+        <span class="cov8" title="1">return true</span>
 }
 
-func (q *Queue[T]) SaveBin(filename string) error <span class="cov0" title="0">{
-        return q.SaveText(filename)
+func (q *Queue[T]) Clear() <span class="cov8" title="1">{
+        q.data = nil
+        q.head = 0
+        q.tail = 0
+        q.capacity = 0
 }</span>
 
-func (q *Queue[T]) LoadBin(filename string) bool <span class="cov0" title="0">{
-        return q.LoadText(filename)
-}</span>
+func (q *Queue[T]) SaveBin(filename string) error <span class="cov8" title="1">{
+        file, err := os.Create(filename)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        var data []T
+        i := q.head
+        for i != q.tail </span><span class="cov8" title="1">{
+                data = append(data, q.data[i])
+                i = (i + 1) % q.capacity
+        }</span>
+
+        <span class="cov8" title="1">enc := gob.NewEncoder(file)
+        return enc.Encode(data)</span>
+}
+
+func (q *Queue[T]) LoadBin(filename string) bool <span class="cov8" title="1">{
+        file, err := os.Open(filename)
+        if err != nil </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+
+        var data []T
+        dec := gob.NewDecoder(file)
+        if err := dec.Decode(&amp;data); err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+
+        <span class="cov8" title="1">q.Init(len(data) + 1)
+        for _, v := range data </span><span class="cov8" title="1">{
+                q.Push(v)
+        }</span>
+        <span class="cov8" title="1">return true</span>
+}
 </pre>
 		
 		<pre class="file" id="file7" style="display: none">package structures
 
 import (
+        "encoding/gob"
         "fmt"
         "os"
 )
@@ -1093,41 +1543,41 @@ type Stack[T any] struct {
         capacity int
 }
 
-func NewStack[T any]() *Stack[T] <span class="cov0" title="0">{
+func NewStack[T any]() *Stack[T] <span class="cov8" title="1">{
         return &amp;Stack[T]{}
 }</span>
 
-func (s *Stack[T]) Init(capacity int) <span class="cov0" title="0">{
+func (s *Stack[T]) Init(capacity int) <span class="cov8" title="1">{
         s.data = make([]T, capacity)
         s.top = -1
         s.capacity = capacity
 }</span>
 
-func (s *Stack[T]) Push(value T) <span class="cov0" title="0">{
-        if s.top == s.capacity-1 </span><span class="cov0" title="0">{
+func (s *Stack[T]) Push(value T) <span class="cov8" title="1">{
+        if s.top == s.capacity-1 </span><span class="cov8" title="1">{
                 s.resize()
         }</span>
-        <span class="cov0" title="0">s.top++
+        <span class="cov8" title="1">s.top++
         s.data[s.top] = value</span>
 }
 
-func (s *Stack[T]) Pop() T <span class="cov0" title="0">{
-        if s.top == -1 </span><span class="cov0" title="0">{
+func (s *Stack[T]) Pop() T <span class="cov8" title="1">{
+        if s.top == -1 </span><span class="cov8" title="1">{
                 panic("Stack is empty")</span>
         }
-        <span class="cov0" title="0">val := s.data[s.top]
+        <span class="cov8" title="1">val := s.data[s.top]
         s.top--
         return val</span>
 }
 
-func (s *Stack[T]) Peek() T <span class="cov0" title="0">{
-        if s.top == -1 </span><span class="cov0" title="0">{
+func (s *Stack[T]) Peek() T <span class="cov8" title="1">{
+        if s.top == -1 </span><span class="cov8" title="1">{
                 panic("Stack is empty")</span>
         }
-        <span class="cov0" title="0">return s.data[s.top]</span>
+        <span class="cov8" title="1">return s.data[s.top]</span>
 }
 
-func (s *Stack[T]) Len() int <span class="cov0" title="0">{
+func (s *Stack[T]) Len() int <span class="cov8" title="1">{
         return s.top + 1
 }</span>
 
@@ -1142,7 +1592,7 @@ func (s *Stack[T]) Print() <span class="cov0" title="0">{
         <span class="cov0" title="0">fmt.Println()</span>
 }
 
-func (s *Stack[T]) resize() <span class="cov0" title="0">{
+func (s *Stack[T]) resize() <span class="cov8" title="1">{
         newCapacity := s.capacity * 2
         newData := make([]T, newCapacity)
         copy(newData, s.data)
@@ -1150,50 +1600,76 @@ func (s *Stack[T]) resize() <span class="cov0" title="0">{
         s.capacity = newCapacity
 }</span>
 
-func (s *Stack[T]) SaveText(filename string) error <span class="cov0" title="0">{
+func (s *Stack[T]) SaveText(filename string) error <span class="cov8" title="1">{
         file, err := os.Create(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         fmt.Fprintln(file, s.top+1)
-        for i := 0; i &lt;= s.top; i++ </span><span class="cov0" title="0">{
+        for i := 0; i &lt;= s.top; i++ </span><span class="cov8" title="1">{
                 fmt.Fprintln(file, s.data[i])
         }</span>
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
-func (s *Stack[T]) LoadText(filename string) bool <span class="cov0" title="0">{
+func (s *Stack[T]) LoadText(filename string) bool <span class="cov8" title="1">{
         file, err := os.Open(filename)
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov0" title="0">defer file.Close()
+        <span class="cov8" title="1">defer file.Close()
         var size int
         if _, err := fmt.Fscan(file, &amp;size); err != nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">if size &lt; 0 || size &gt; 1000000 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if size &lt; 0 || size &gt; 1000000 </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">s.Init(size)
-        for i := 0; i &lt; size; i++ </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">s.Init(size)
+        for i := 0; i &lt; size; i++ </span><span class="cov8" title="1">{
                 var val T
                 if _, err := fmt.Fscan(file, &amp;val); err != nil </span><span class="cov0" title="0">{
                         return false
                 }</span>
-                <span class="cov0" title="0">s.Push(val)</span>
+                <span class="cov8" title="1">s.Push(val)</span>
         }
-        <span class="cov0" title="0">return true</span>
+        <span class="cov8" title="1">return true</span>
 }
 
-func (s *Stack[T]) SaveBin(filename string) error <span class="cov0" title="0">{
-        return s.SaveText(filename)
+func (s *Stack[T]) Clear() <span class="cov8" title="1">{
+        s.data = nil
+        s.top = -1
+        s.capacity = 0
 }</span>
 
-func (s *Stack[T]) LoadBin(filename string) bool <span class="cov0" title="0">{
-        return s.LoadText(filename)
-}</span>
+func (s *Stack[T]) SaveBin(filename string) error <span class="cov8" title="1">{
+        file, err := os.Create(filename)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+        enc := gob.NewEncoder(file)
+        return enc.Encode(s.data[:s.top+1])</span>
+}
+
+func (s *Stack[T]) LoadBin(filename string) bool <span class="cov8" title="1">{
+        file, err := os.Open(filename)
+        if err != nil </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        <span class="cov8" title="1">defer file.Close()
+        var data []T
+        dec := gob.NewDecoder(file)
+        if err := dec.Decode(&amp;data); err != nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov8" title="1">s.Init(len(data))
+        for _, v := range data </span><span class="cov8" title="1">{
+                s.Push(v)
+        }</span>
+        <span class="cov8" title="1">return true</span>
+}
 </pre>
 		
 		</div>

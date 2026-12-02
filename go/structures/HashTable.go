@@ -1,6 +1,7 @@
 package structures
 
 import (
+	"encoding/gob"
 	"fmt"
 	"os"
 )
@@ -128,10 +129,63 @@ func (h *HashTable) LoadText(filename string) bool {
 	return true
 }
 
+func (h *HashTable) Clear() {
+	for i := 0; i < h.capacity; i++ {
+		h.state[i] = 0
+		h.table[i] = ""
+	}
+}
+
 func (h *HashTable) SaveBin(filename string) error {
-	return h.SaveText(filename)
+	file, err := os.Create(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	type binData struct {
+		Capacity int
+		Table    []string
+		State    []int
+	}
+
+	d := binData{
+		Capacity: h.capacity,
+		Table:    make([]string, h.capacity),
+		State:    make([]int, h.capacity),
+	}
+	copy(d.Table, h.table)
+	copy(d.State, h.state)
+
+	enc := gob.NewEncoder(file)
+	return enc.Encode(d)
 }
 
 func (h *HashTable) LoadBin(filename string) bool {
-	return h.LoadText(filename)
+	file, err := os.Open(filename)
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+
+	type binData struct {
+		Capacity int
+		Table    []string
+		State    []int
+	}
+
+	var d binData
+	dec := gob.NewDecoder(file)
+	if err := dec.Decode(&d); err != nil {
+		return false
+	}
+
+	if d.Capacity < 0 || d.Capacity > 1000000 {
+		return false
+	}
+
+	h.Init(d.Capacity)
+	copy(h.table, d.Table)
+	copy(h.state, d.State)
+	return true
 }

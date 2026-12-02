@@ -1,6 +1,7 @@
 package structures
 
 import (
+	"encoding/gob"
 	"fmt"
 	"os"
 )
@@ -124,10 +125,47 @@ func (q *Queue[T]) LoadText(filename string) bool {
 	return true
 }
 
+func (q *Queue[T]) Clear() {
+	q.data = nil
+	q.head = 0
+	q.tail = 0
+	q.capacity = 0
+}
+
 func (q *Queue[T]) SaveBin(filename string) error {
-	return q.SaveText(filename)
+	file, err := os.Create(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+
+	var data []T
+	i := q.head
+	for i != q.tail {
+		data = append(data, q.data[i])
+		i = (i + 1) % q.capacity
+	}
+
+	enc := gob.NewEncoder(file)
+	return enc.Encode(data)
 }
 
 func (q *Queue[T]) LoadBin(filename string) bool {
-	return q.LoadText(filename)
+	file, err := os.Open(filename)
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+
+	var data []T
+	dec := gob.NewDecoder(file)
+	if err := dec.Decode(&data); err != nil {
+		return false
+	}
+
+	q.Init(len(data) + 1)
+	for _, v := range data {
+		q.Push(v)
+	}
+	return true
 }
