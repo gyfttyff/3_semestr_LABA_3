@@ -1,6 +1,7 @@
 package structures
 
 import (
+	"encoding/gob"
 	"fmt"
 	"os"
 )
@@ -105,10 +106,36 @@ func (s *Stack[T]) LoadText(filename string) bool {
 	return true
 }
 
+func (s *Stack[T]) Clear() {
+	s.data = nil
+	s.top = -1
+	s.capacity = 0
+}
+
 func (s *Stack[T]) SaveBin(filename string) error {
-	return s.SaveText(filename)
+	file, err := os.Create(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	enc := gob.NewEncoder(file)
+	return enc.Encode(s.data[:s.top+1])
 }
 
 func (s *Stack[T]) LoadBin(filename string) bool {
-	return s.LoadText(filename)
+	file, err := os.Open(filename)
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+	var data []T
+	dec := gob.NewDecoder(file)
+	if err := dec.Decode(&data); err != nil {
+		return false
+	}
+	s.Init(len(data))
+	for _, v := range data {
+		s.Push(v)
+	}
+	return true
 }

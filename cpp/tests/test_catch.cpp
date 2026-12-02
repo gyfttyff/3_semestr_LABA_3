@@ -504,3 +504,140 @@ TEST_CASE("Tree load bad file", "[tree]") {
     REQUIRE_FALSE(t.LoadText("nonexistent_xyz.txt"));
     REQUIRE_FALSE(t.LoadBin("nonexistent_xyz.bin"));
 }
+
+
+
+TEST_CASE("ForwardList PushBefore", "[forwardlist]") {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(3);
+    f.FPushBefore(3, 2);
+    REQUIRE(f.FGetIdx(0) == 1);
+    REQUIRE(f.FGetIdx(1) == 2);
+    REQUIRE(f.FGetIdx(2) == 3);
+}
+
+TEST_CASE("ForwardList PushAfter", "[forwardlist]") {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(3);
+    f.FPushAfter(1, 2);
+    REQUIRE(f.FGetIdx(0) == 1);
+    REQUIRE(f.FGetIdx(1) == 2);
+    REQUIRE(f.FGetIdx(2) == 3);
+}
+
+TEST_CASE("ForwardList Del", "[forwardlist]") {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FPush(3);
+    f.FDel(2);
+    REQUIRE_THROWS(f.FGet(2));
+    REQUIRE(f.FGetHead() == 1);
+    REQUIRE(f.FGetTail() == 3);
+}
+
+TEST_CASE("ForwardList DelHead", "[forwardlist]") {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FDelHead();
+    REQUIRE(f.FGetHead() == 2);
+}
+
+TEST_CASE("ForwardList DelTail", "[forwardlist]") {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FDelTail();
+    REQUIRE(f.FGetTail() == 1);
+}
+
+TEST_CASE("ForwardList DelBefore", "[forwardlist]") {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FPush(3);
+    f.FDelBefore(3);
+    REQUIRE(f.FGetIdx(0) == 1);
+    REQUIRE(f.FGetIdx(1) == 3);
+}
+
+TEST_CASE("ForwardList DelAfter", "[forwardlist]") {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FPush(3);
+    f.FDelAfter(1);
+    REQUIRE(f.FGetIdx(0) == 1);
+    REQUIRE(f.FGetIdx(1) == 3);
+}
+
+
+TEST_CASE("DoublyList PushBefore", "[doublylist]") {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(3);
+    l.LPushBefore(3, 2);
+    REQUIRE(l.LGetIdx(0) == 1);
+    REQUIRE(l.LGetIdx(1) == 2);
+    REQUIRE(l.LGetIdx(2) == 3);
+}
+
+TEST_CASE("DoublyList PushAfter", "[doublylist]") {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(3);
+    l.LPushAfter(1, 2);
+    REQUIRE(l.LGetIdx(0) == 1);
+    REQUIRE(l.LGetIdx(1) == 2);
+    REQUIRE(l.LGetIdx(2) == 3);
+}
+
+TEST_CASE("DoublyList Del", "[doublylist]") {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LPush(3);
+    l.LDel(2);
+    REQUIRE_THROWS(l.LGet(2));
+    REQUIRE(l.LGetHead() == 1);
+    REQUIRE(l.LGetTail() == 3);
+}
+
+TEST_CASE("DoublyList DelHead", "[doublylist]") {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LDelHead();
+    REQUIRE(l.LGetHead() == 2);
+}
+
+TEST_CASE("DoublyList DelTail", "[doublylist]") {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LDelTail();
+    REQUIRE(l.LGetTail() == 1);
+}
+
+TEST_CASE("DoublyList DelBefore", "[doublylist]") {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LPush(3);
+    l.LDelBefore(3);
+    REQUIRE(l.LGetIdx(0) == 1);
+    REQUIRE(l.LGetIdx(1) == 3);
+}
+
+TEST_CASE("DoublyList DelAfter", "[doublylist]") {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LPush(3);
+    l.LDelAfter(1);
+    REQUIRE(l.LGetIdx(0) == 1);
+    REQUIRE(l.LGetIdx(1) == 3);
+}

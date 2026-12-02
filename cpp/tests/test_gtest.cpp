@@ -510,3 +510,140 @@ TEST(Tree, LoadBadFile) {
     EXPECT_FALSE(t.LoadText("nonexistent_xyz.txt"));
     EXPECT_FALSE(t.LoadBin("nonexistent_xyz.bin"));
 }
+
+
+
+TEST(ForwardList, PushBefore) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(3);
+    f.FPushBefore(3, 2);
+    ASSERT_EQ(f.FGetIdx(0), 1);
+    ASSERT_EQ(f.FGetIdx(1), 2);
+    ASSERT_EQ(f.FGetIdx(2), 3);
+}
+
+TEST(ForwardList, PushAfter) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(3);
+    f.FPushAfter(1, 2);
+    ASSERT_EQ(f.FGetIdx(0), 1);
+    ASSERT_EQ(f.FGetIdx(1), 2);
+    ASSERT_EQ(f.FGetIdx(2), 3);
+}
+
+TEST(ForwardList, Del) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FPush(3);
+    f.FDel(2);
+    ASSERT_THROW(f.FGet(2), std::runtime_error);
+    ASSERT_EQ(f.FGetHead(), 1);
+    ASSERT_EQ(f.FGetTail(), 3);
+}
+
+TEST(ForwardList, DelHead) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FDelHead();
+    ASSERT_EQ(f.FGetHead(), 2);
+}
+
+TEST(ForwardList, DelTail) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FDelTail();
+    ASSERT_EQ(f.FGetTail(), 1);
+}
+
+TEST(ForwardList, DelBefore) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FPush(3);
+    f.FDelBefore(3);  // удаляем элемент перед 3, то есть 2
+    ASSERT_EQ(f.FGetIdx(0), 1);
+    ASSERT_EQ(f.FGetIdx(1), 3);
+}
+
+TEST(ForwardList, DelAfter) {
+    ForwardList<int> f;
+    f.FPush(1);
+    f.FPush(2);
+    f.FPush(3);
+    f.FDelAfter(1);  // удаляем элемент после 1, то есть 2
+    ASSERT_EQ(f.FGetIdx(0), 1);
+    ASSERT_EQ(f.FGetIdx(1), 3);
+}
+
+
+TEST(DoublyList, PushBefore) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(3);
+    l.LPushBefore(3, 2);
+    ASSERT_EQ(l.LGetIdx(0), 1);
+    ASSERT_EQ(l.LGetIdx(1), 2);
+    ASSERT_EQ(l.LGetIdx(2), 3);
+}
+
+TEST(DoublyList, PushAfter) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(3);
+    l.LPushAfter(1, 2);
+    ASSERT_EQ(l.LGetIdx(0), 1);
+    ASSERT_EQ(l.LGetIdx(1), 2);
+    ASSERT_EQ(l.LGetIdx(2), 3);
+}
+
+TEST(DoublyList, Del) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LPush(3);
+    l.LDel(2);
+    ASSERT_THROW(l.LGet(2), std::runtime_error);
+    ASSERT_EQ(l.LGetHead(), 1);
+    ASSERT_EQ(l.LGetTail(), 3);
+}
+
+TEST(DoublyList, DelHead) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LDelHead();
+    ASSERT_EQ(l.LGetHead(), 2);
+}
+
+TEST(DoublyList, DelTail) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LDelTail();
+    ASSERT_EQ(l.LGetTail(), 1);
+}
+
+TEST(DoublyList, DelBefore) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LPush(3);
+    l.LDelBefore(3);
+    ASSERT_EQ(l.LGetIdx(0), 1);
+    ASSERT_EQ(l.LGetIdx(1), 3);
+}
+
+TEST(DoublyList, DelAfter) {
+    DoublyList<int> l;
+    l.LPush(1);
+    l.LPush(2);
+    l.LPush(3);
+    l.LDelAfter(1);
+    ASSERT_EQ(l.LGetIdx(0), 1);
+    ASSERT_EQ(l.LGetIdx(1), 3);
+}
